@@ -1,32 +1,27 @@
-/*
- * Copyright (c) 2024 Your Name
- * SPDX-License-Identifier: Apache-2.0
- */
-
-`default_nettype none
-
-module tt_um_example (
-    input  wire [7:0] ui_in,    // Dedicated inputs
-    output wire [7:0] uo_out,   // Dedicated outputs
-    input  wire [7:0] uio_in,   // IOs: Input path
-    output wire [7:0] uio_out,  // IOs: Output path
-    output wire [7:0] uio_oe,   // IOs: Enable path (active high: 0=input, 1=output)
-    input  wire       ena,      // always 1 when the design is powered, so you can ignore it
-    input  wire       clk,      // clock
-    input  wire       rst_n     // reset_n - low to reset
-);
-
-  localparam MIN_VAL = -10;
-  localparam MAX_VAL = 59;
+module ALU
+  (
+    input [3:0] A,
+    input [3:0] B,
+    input [2:0] CTRL,
+    output [3:0] RESULT
+  );
   
-  always @(posedge clk or posedge reset) begin
-    if (reset) begin
-      count <= MIN_VAL;
-    end else if (enable) begin
-      if (count < MAX_VAL) begin
-        count <= count + 1;
-      end else begin
-        count <= MIN_VAL;
-      end
-    end 
+  reg [3:0] RES;
+  
+  
+  always @ (*)
+    begin
+      case(CTRL)
+        3'b000: RES = A & B;
+        3'b001: RES = A | B;
+        3'b010: RES = A + B;
+        3'b100: RES = A - B;
+        3'b011: RES = A * B;
+        3'b101: RES = A / B;
+ 
+        default: RES = 4'b0000;
+      endcase
+    end
+  
+  assign RESULT = RES;
 endmodule
