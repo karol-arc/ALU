@@ -21,7 +21,7 @@ module tb ();
   wire [7:0] uio_oe;
 
   // Instancia del módulo top de Tiny Tapeout
-  tt_um_ALU user_project (
+  tt_um_ALU user_project.v (
       .ui_in  (ui_in),
       .uo_out (uo_out),
       .uio_in (uio_in),
