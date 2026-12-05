@@ -1,4 +1,4 @@
-module ALU
+module tt_um_ALU
   (
     input [3:0] A,
     input [3:0] B,
