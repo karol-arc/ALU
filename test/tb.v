@@ -1,28 +1,35 @@
-ARG VARIANT=ubuntu-24.04
-FROM mcr.microsoft.com/vscode/devcontainers/base:${VARIANT}
+`default_nettype none
+`timescale 1ns / 1ps
 
-ENV DEBIAN_FRONTEND=noninteractive
-ENV PDK_ROOT=/home/vscode/ttsetup/pdk
-ENV PDK=gf180mcuD
+module tb ();
 
-RUN apt update
-RUN apt install -y iverilog gtkwave python3 python3-pip python3-venv python3-tk python-is-python3 libcairo2 verilator libpng-dev libqhull-dev
+  // Generar archivo de ondas VCD para ver en GTKWave si se corre localmente
+  initial begin
+    $dumpfile("tb.vcd");
+    $dumpvars(0, tb);
+    #1;
+  end
 
-# Clone tt-support-tools
-RUN mkdir -p /ttsetup
-RUN git clone https://github.com/TinyTapeout/tt-support-tools /ttsetup/tt-support-tools
+  // Señales de conexión hacia el módulo principal
+  reg clk;
+  reg rst_n;
+  reg ena;
+  reg [7:0] ui_in;
+  reg [7:0] uio_in;
+  wire [7:0] uo_out;
+  wire [7:0] uio_out;
+  wire [7:0] uio_oe;
 
-COPY test/requirements.txt /ttsetup/test_requirements.txt
-COPY .devcontainer/copy_tt_support_tools.sh /ttsetup
+  // Instancia del módulo top de Tiny Tapeout
+  tt_um_ALU user_project (
+      .ui_in  (ui_in),
+      .uo_out (uo_out),
+      .uio_in (uio_in),
+      .uio_out(uio_out),
+      .uio_oe (uio_oe),
+      .ena    (ena),
+      .clk    (clk),
+      .rst_n  (rst_n)
+  );
 
-RUN python -m venv /ttsetup/venv
-RUN /ttsetup/venv/bin/pip install -r /ttsetup/test_requirements.txt -r /ttsetup/tt-support-tools/requirements.txt
-
-# Install verible (for formatting)
-RUN umask 022 && \
-    curl -L https://github.com/chipsalliance/verible/releases/download/v0.0-4023-gc1271a00/verible-v0.0-4023-gc1271a00-linux-static-x86_64.tar.gz | \
-    tar zxf - -C /usr/local --strip-components=1 && \
-    chmod 755 /usr/local/bin
-
-# Install LibreLane
-RUN /ttsetup/venv/bin/pip install librelane==2.4.2
+endmodule
